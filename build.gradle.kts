@@ -1,4 +1,5 @@
 import com.diffplug.spotless.kotlin.KtfmtStep
+import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 
 plugins {
   kotlin("jvm") version "2.3.21"
@@ -7,6 +8,7 @@ plugins {
   id("io.spring.dependency-management") version "1.1.7"
   id("com.diffplug.spotless") version "8.9.0"
   id("com.dipien.semantic-version") version "2.0.0" apply false
+  id("org.openapi.generator") version "7.27.0"
   `maven-publish`
   jacoco
 }
@@ -55,6 +57,15 @@ publishing {
   }
 }
 
+// Add generated java class from openapi to the source set of the project
+sourceSets {
+  main {
+    java {
+      srcDir(layout.buildDirectory.dir("generated/src/main/java"))
+    }
+  }
+}
+
 dependencies {
   implementation("io.micrometer:context-propagation:${MICROMETER_CONTEXT_PROPAGATION_VERSION}")
   implementation("org.springframework.boot:spring-boot-starter")
@@ -66,8 +77,9 @@ dependencies {
   implementation("io.projectreactor.netty:reactor-netty")
   implementation("io.projectreactor.kotlin:reactor-kotlin-extensions")
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
-  implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
-  implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
+  implementation("tools.jackson.module:jackson-module-kotlin")
+  implementation("org.jetbrains.kotlin:kotlin-reflect")
+  implementation("jakarta.annotation:jakarta.annotation-api")
   testImplementation("org.springframework.boot:spring-boot-starter-test")
   testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
   testImplementation("io.projectreactor:reactor-test")
@@ -81,8 +93,9 @@ kotlin {
   }
 }
 
-tasks.withType<Test> {
+tasks.withType<Test>().configureEach {
   useJUnitPlatform()
+  finalizedBy(tasks.jacocoTestReport)
 }
 
 tasks.bootJar {
@@ -91,6 +104,37 @@ tasks.bootJar {
 
 tasks.jar {
   archiveClassifier = ""
+}
+
+tasks.register<GenerateTask>("Node-Forwarder-api") {
+  description = "Generate Node Forwarder API client"
+  group = "openapi-generation"
+  generatorName.set("java")
+  remoteInputSpec.set(
+    "https://raw.githubusercontent.com/pagopa/pagopa-infra/refs/tags/v1.919.2/src/domains/shared-app/api/node_forwarder_api/v1/_openapi.json.tpl"
+  )
+  outputDir.set(layout.buildDirectory.get().dir("generated").asFile.toString())
+  invokerPackage.set("it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.client")
+  apiPackage.set("it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.api")
+  modelPackage.set("it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.dto")
+  generateApiDocumentation.set(false)
+  generateApiTests.set(false)
+  generateModelTests.set(false)
+  generateModelDocumentation.set(false)
+  library.set("webclient")
+  modelNameSuffix.set("Dto")
+  configOptions.set(
+    mapOf(
+      "useSpringBoot4" to "true",
+      "useJackson3" to "true",
+      "openApiNullable" to "false",
+      "useJakartaEe" to "true",
+      "dateLibrary" to "java8-localdatetime",
+      "reactive" to "true",
+      "hideGenerationTimestamp" to "true",
+      "enumPropertyNaming" to "MACRO_CASE",
+    )
+  )
 }
 
 spotless {
@@ -132,9 +176,12 @@ spotless {
   }
 }
 
-tasks.test {
-  useJUnitPlatform()
-  finalizedBy(tasks.jacocoTestReport)
+tasks.named("compileKotlin") {
+  dependsOn("Node-Forwarder-api")
+}
+
+tasks.named("compileJava") {
+  dependsOn("Node-Forwarder-api")
 }
 
 tasks.jacocoTestReport {
