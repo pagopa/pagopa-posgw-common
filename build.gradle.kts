@@ -18,6 +18,7 @@ group = "it.pagopa"
 version = "1.3.0"
 
 val mockitoKotlinVersion = "6.0.0"
+val okhttpVersion = "5.5.1"
 val MICROMETER_CONTEXT_PROPAGATION_VERSION = "1.2.1"
 
 apply(plugin = "com.dipien.semantic-version")
@@ -83,6 +84,7 @@ dependencies {
   testImplementation("org.springframework.boot:spring-boot-starter-test")
   testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
   testImplementation("io.projectreactor:reactor-test")
+  testImplementation("com.squareup.okhttp3:mockwebserver3:$okhttpVersion")
   testImplementation("org.mockito.kotlin:mockito-kotlin:$mockitoKotlinVersion")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

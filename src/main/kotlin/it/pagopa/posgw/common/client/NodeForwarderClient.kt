@@ -41,51 +41,49 @@ class NodeForwarderClient<T, R>(private var proxyApiClient: ProxyApi) {
                 .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                 .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
                 .build()
+
+        /**
+         * Build a new ProxyApi that will be used to perform api calls to be forwarded
+         *
+         * @return the initialized api client instance
+         */
+        private fun initializeClient(
+            apiKey: String,
+            backendUrl: String,
+            readTimeout: Int,
+            connectTimeout: Int
+        ): ProxyApi {
+            val httpClient =
+                HttpClient.create()
+                    .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, connectTimeout)
+                    .doOnConnected { conn ->
+                        conn.addHandlerLast(
+                            ReadTimeoutHandler(readTimeout.toLong(), TimeUnit.MILLISECONDS))
+                    }
+
+            val webClient =
+                ApiClient.buildWebClientBuilder()
+                    .baseUrl(backendUrl)
+                    .clientConnector(ReactorClientHttpConnector(httpClient))
+                    .defaultHeader(API_KEY_REQUEST_HEADER_KEY, apiKey)
+                    .build()
+
+            val apiClient = ApiClient(webClient).setBasePath(backendUrl)
+
+            apiClient.setApiKey(apiKey)
+
+            return ProxyApi(apiClient)
+        }
     }
 
     data class NodeForwarderResponse<R>(val body: R, val requestId: String?)
 
-    fun NodeForwarderClient(
+    constructor(
         apiKey: String,
         backendUrl: String,
         readTimeout: Int,
         connectTimeout: Int
-    ) {
-        this.proxyApiClient = initializeClient(apiKey, backendUrl, readTimeout, connectTimeout)
-    }
-
-    /**
-     * Build a new ProxyApi that will be used to perform api calls to be forwarded
-     *
-     * @return the initialized api client instance
-     */
-    private fun initializeClient(
-        apiKey: String,
-        backendUrl: String,
-        readTimeout: Int,
-        connectTimeout: Int
-    ): ProxyApi {
-        val httpClient =
-            HttpClient.create()
-                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, connectTimeout)
-                .doOnConnected { conn ->
-                    conn.addHandlerLast(
-                        ReadTimeoutHandler(readTimeout.toLong(), TimeUnit.MILLISECONDS))
-                }
-
-        val webClient =
-            ApiClient.buildWebClientBuilder()
-                .baseUrl(backendUrl)
-                .clientConnector(ReactorClientHttpConnector(httpClient))
-                .defaultHeader(API_KEY_REQUEST_HEADER_KEY, apiKey)
-                .build()
-
-        val apiClient = ApiClient(webClient).setBasePath(backendUrl)
-
-        apiClient.setApiKey(apiKey)
-
-        return ProxyApi(apiClient)
-    }
+    ) : this(initializeClient(apiKey, backendUrl, readTimeout, connectTimeout))
 
     /**
      * Proxy the input request to the proxyTo destination
