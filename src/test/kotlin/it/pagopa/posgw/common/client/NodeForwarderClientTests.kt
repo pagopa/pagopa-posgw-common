@@ -38,7 +38,7 @@ class NodeForwarderClientTests {
     @Test
     fun `proxyRequest forwards request and returns parsed body with request id header`() {
         val headers =
-            HttpHeaders().apply { add(NodeForwarderClient.REQUEST_ID_HEADER_VALUE, "resp-id") }
+            HttpHeaders().apply { add(NodeForwarderClient.REQUEST_ID_HEADER_NAME, "resp-id") }
         whenever(proxyApi.forwardWithHttpInfo("host.it", 8080, "/path", requestId, payload))
             .thenReturn(Mono.just(ResponseEntity.ok().headers(headers).body("""{"result":"ok"}""")))
 
@@ -134,7 +134,7 @@ class NodeForwarderClientTests {
                 MockResponse.Builder()
                     .code(200)
                     .addHeader("Content-Type", "application/json")
-                    .addHeader(NodeForwarderClient.REQUEST_ID_HEADER_VALUE, "resp-id")
+                    .addHeader(NodeForwarderClient.REQUEST_ID_HEADER_NAME, "resp-id")
                     .body("""{"result":"ok"}""")
                     .build())
             server.start()

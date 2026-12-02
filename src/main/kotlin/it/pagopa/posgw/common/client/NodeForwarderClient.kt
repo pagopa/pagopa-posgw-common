@@ -20,16 +20,17 @@ import tools.jackson.module.kotlin.kotlinModule
 /**
  * Node forwarder api client implementation
  *
- * @param <T> the request to proxy POJO class type
- * @param <R> the expected body POJO class type
+ * @param T the request to proxy POJO class type
+ * @param R the expected body POJO class type
  * @see ProxyApi
  */
-class NodeForwarderClient<T, R>(private var proxyApiClient: ProxyApi) {
+class NodeForwarderClient<T, R>(private val proxyApiClient: ProxyApi) {
 
     companion object {
         const val API_KEY_REQUEST_HEADER_KEY = "Ocp-Apim-Subscription-Key"
-        const val REQUEST_ID_HEADER_VALUE = "X-Request-Id"
-        val objectMapper: JsonMapper =
+        const val REQUEST_ID_HEADER_NAME = "X-Request-Id"
+        const val DEFAULT_HTTPS_PORT = 443
+        private val objectMapper: JsonMapper =
             JsonMapper.builder()
                 .addModule(
                     kotlinModule {
@@ -76,7 +77,7 @@ class NodeForwarderClient<T, R>(private var proxyApiClient: ProxyApi) {
         }
     }
 
-    data class NodeForwarderResponse<R>(val body: R, val requestId: String?)
+    data class NodeForwarderResponse<B>(val body: B, val requestId: String?)
 
     constructor(
         apiKey: String,
@@ -100,16 +101,16 @@ class NodeForwarderClient<T, R>(private var proxyApiClient: ProxyApi) {
         requestId: String,
         responseClass: Class<R>
     ): Mono<NodeForwarderResponse<R>> {
-        val requestPayload: String
-        try {
-            requestPayload = objectMapper.writeValueAsString(request)
-        } catch (e: JacksonException) {
-            return Mono.error(NodeForwarderClientException("Error serializing request", e))
-        }
+        val requestPayload: String =
+            try {
+                objectMapper.writeValueAsString(request)
+            } catch (e: JacksonException) {
+                return Mono.error(NodeForwarderClientException("Error serializing request", e))
+            }
 
         val hostName = proxyTo.host
         val uriPort = proxyTo.port
-        val port = if (uriPort == -1) 443 else uriPort
+        val port = if (uriPort == -1) DEFAULT_HTTPS_PORT else uriPort
         val path = proxyTo.path
 
         return proxyApiClient
@@ -118,14 +119,14 @@ class NodeForwarderClient<T, R>(private var proxyApiClient: ProxyApi) {
                 NodeForwarderClientException("Error communicating with Node Forwarder", e)
             }
             .flatMap { response ->
-                try {
-                    Mono.just(
+                Mono.fromCallable {
                         NodeForwarderResponse(
                             objectMapper.readValue(response.body, responseClass),
-                            response.headers[REQUEST_ID_HEADER_VALUE]?.firstOrNull()))
-                } catch (e: Exception) {
-                    Mono.error(NodeForwarderClientException("Error deserializing body", e))
-                }
+                            response.headers[REQUEST_ID_HEADER_NAME]?.firstOrNull())
+                    }
+                    .onErrorMap { e ->
+                        NodeForwarderClientException("Error deserializing body", e)
+                    }
             }
     }
 }
