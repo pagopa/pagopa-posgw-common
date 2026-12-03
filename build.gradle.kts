@@ -8,7 +8,7 @@ plugins {
   id("io.spring.dependency-management") version "1.1.7"
   id("com.diffplug.spotless") version "8.9.0"
   id("com.dipien.semantic-version") version "2.0.0" apply false
-  id("org.openapi.generator") version "7.27.0"
+  id("org.openapi.generator") version "7.28.0"
   `maven-publish`
   jacoco
 }
@@ -58,11 +58,11 @@ publishing {
   }
 }
 
-// Add generated java class from openapi to the source set of the project
+// Add generated kotlin class from openapi to the source set of the project
 sourceSets {
   main {
-    java {
-      srcDir(layout.buildDirectory.dir("generated/src/main/java"))
+    kotlin {
+      srcDir(layout.buildDirectory.dir("generated/src/main/kotlin"))
     }
   }
 }
@@ -111,30 +111,28 @@ tasks.jar {
 tasks.register<GenerateTask>("Node-Forwarder-api") {
   description = "Generate Node Forwarder API client"
   group = "openapi-generation"
-  generatorName.set("java")
+  generatorName.set("kotlin")
   remoteInputSpec.set(
     "https://raw.githubusercontent.com/pagopa/pagopa-infra/refs/tags/v1.919.2/src/domains/shared-app/api/node_forwarder_api/v1/_openapi.json.tpl"
   )
   outputDir.set(layout.buildDirectory.get().dir("generated").asFile.toString())
-  invokerPackage.set("it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.client")
+  packageName.set("it.pagopa.ecommerce.commons.generated.nodeforwarder.v1")
   apiPackage.set("it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.api")
   modelPackage.set("it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.dto")
   generateApiDocumentation.set(false)
   generateApiTests.set(false)
   generateModelTests.set(false)
   generateModelDocumentation.set(false)
-  library.set("webclient")
+  library.set("jvm-spring-webclient")
   modelNameSuffix.set("Dto")
   configOptions.set(
     mapOf(
       "useSpringBoot4" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
+      "serializationLibrary" to "jackson",
       "useJakartaEe" to "true",
-      "dateLibrary" to "java8-localdatetime",
-      "reactive" to "true",
-      "hideGenerationTimestamp" to "true",
-      "enumPropertyNaming" to "MACRO_CASE",
+      "dateLibrary" to "java8",
+      "enumPropertyNaming" to "UPPERCASE",
     )
   )
 }

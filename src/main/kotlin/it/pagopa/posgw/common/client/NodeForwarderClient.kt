@@ -3,11 +3,11 @@ package it.pagopa.posgw.common.client
 import io.netty.channel.ChannelOption
 import io.netty.handler.timeout.ReadTimeoutHandler
 import it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.api.ProxyApi
-import it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.client.ApiClient
 import it.pagopa.posgw.common.exceptions.NodeForwarderClientException
 import java.net.URI
 import java.util.concurrent.TimeUnit
 import org.springframework.http.client.reactive.ReactorClientHttpConnector
+import org.springframework.web.reactive.function.client.WebClient
 import reactor.core.publisher.Mono
 import reactor.netty.http.client.HttpClient
 import tools.jackson.core.JacksonException
@@ -63,17 +63,13 @@ class NodeForwarderClient<T, R>(private val proxyApiClient: ProxyApi) {
                     }
 
             val webClient =
-                ApiClient.buildWebClientBuilder()
+                WebClient.builder()
                     .baseUrl(backendUrl)
                     .clientConnector(ReactorClientHttpConnector(httpClient))
                     .defaultHeader(API_KEY_REQUEST_HEADER_KEY, apiKey)
                     .build()
 
-            val apiClient = ApiClient(webClient).setBasePath(backendUrl)
-
-            apiClient.setApiKey(apiKey)
-
-            return ProxyApi(apiClient)
+            return ProxyApi(webClient)
         }
     }
 
