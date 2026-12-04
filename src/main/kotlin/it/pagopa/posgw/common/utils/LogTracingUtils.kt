@@ -1,13 +1,14 @@
 package it.pagopa.posgw.common.utils
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import java.util.EnumMap
 import org.slf4j.Logger
 import org.slf4j.MDC
 import org.slf4j.event.Level
 import reactor.util.context.Context
+import tools.jackson.databind.cfg.DateTimeFeature
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.jsonMapper
+import tools.jackson.module.kotlin.kotlinModule
 
 /**
  * Utility class for structured logging utilizing the Fluent Builder pattern.
@@ -30,10 +31,10 @@ class LogTracingUtils private constructor() {
 
     companion object {
 
-        private val objectMapper =
-            ObjectMapper()
-                .registerModule(JavaTimeModule())
-                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+        private val objectMapper: JsonMapper = jsonMapper {
+            addModule(kotlinModule())
+            disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+        }
 
         /**
          * Creates a new instance of the log builder.
