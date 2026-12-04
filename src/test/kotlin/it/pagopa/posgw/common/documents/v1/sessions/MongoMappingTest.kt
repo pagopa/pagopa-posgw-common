@@ -5,7 +5,7 @@ import it.pagopa.posgw.common.documents.v1.sessions.data.*
 import it.pagopa.posgw.common.documents.v1.sessions.events.*
 import java.time.Instant
 import java.time.temporal.ChronoUnit
-import java.util.UUID
+import java.util.*
 import kotlin.test.assertEquals
 import org.bson.Document
 import org.junit.jupiter.api.Test
@@ -88,7 +88,7 @@ class MongoMappingTest {
                             "fiscal-code", "office", "station"),
                         listOf("terminal-1"),
                         "correlation-1")),
-                DeptPositionCreatedEvent(
+                DebtPositionCreatedEvent(
                     SESSION_ID,
                     DebtPositionCreatedData(listOf(DebtPosition("iupd-1", "rpt-1", "hash-1")))),
                 TransactionActivatedEvent(

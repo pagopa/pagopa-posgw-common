@@ -1,45 +1,13 @@
 package it.pagopa.posgw.common.domain.v1.sessions
 
-import it.pagopa.posgw.common.documents.v1.sessions.data.AuthOutcomeReceivedData
-import it.pagopa.posgw.common.documents.v1.sessions.data.AuthRequestErrorData
-import it.pagopa.posgw.common.documents.v1.sessions.data.AuthRequestRetriedData
-import it.pagopa.posgw.common.documents.v1.sessions.data.AuthRequestedData
-import it.pagopa.posgw.common.documents.v1.sessions.data.CiNtfErrorData
-import it.pagopa.posgw.common.documents.v1.sessions.data.CiNtfRetriedData
-import it.pagopa.posgw.common.documents.v1.sessions.data.DebtPosition
-import it.pagopa.posgw.common.documents.v1.sessions.data.DebtPositionCreatedData
-import it.pagopa.posgw.common.documents.v1.sessions.data.EcommNtfErrorData
-import it.pagopa.posgw.common.documents.v1.sessions.data.EcommNtfRetriedData
-import it.pagopa.posgw.common.documents.v1.sessions.data.ErrorData
-import it.pagopa.posgw.common.documents.v1.sessions.data.ExpiredData
+import it.pagopa.posgw.common.documents.v1.sessions.data.*
 import it.pagopa.posgw.common.documents.v1.sessions.data.InstrumentDetails.CardDetails
-import it.pagopa.posgw.common.documents.v1.sessions.data.Psp
-import it.pagopa.posgw.common.documents.v1.sessions.data.SessionInitializedData
-import it.pagopa.posgw.common.documents.v1.sessions.data.TransactionActivatedData
-import it.pagopa.posgw.common.documents.v1.sessions.events.AuthOutcomeReceivedEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.AuthRequestErrorEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.AuthRequestRetriedEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.AuthRequestedEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.CiNotifiedEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.CiNotifyExpiredEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.CiNtfErrorEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.CiNtfRetriedEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.DeptPositionCreatedEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.EcommNotifyEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.EcommNtfErrorEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.EcommNtfExpiredEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.EcommNtfRetriedEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.ErrorEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.ExpiredEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.ReconciledEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.SessionEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.SessionInitializedEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.TransactionActivatedEvent
+import it.pagopa.posgw.common.documents.v1.sessions.events.*
 import it.pagopa.posgw.common.domain.v1.CorrelationId
 import it.pagopa.posgw.common.domain.v1.SessionId
 import it.pagopa.posgw.common.domain.v1.sessions.pojos.BaseSessionInitialized
 import it.pagopa.posgw.common.domain.v1.sessions.pojos.BaseSessionWithTransactionAct
-import java.util.UUID
+import java.util.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -534,7 +502,7 @@ class SessionTest {
         )
 
     private fun debtPositionCreatedEvent() =
-        DeptPositionCreatedEvent(
+        DebtPositionCreatedEvent(
             sessionId = SESSION_UUID,
             data =
                 DebtPositionCreatedData(

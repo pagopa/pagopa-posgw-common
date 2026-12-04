@@ -1,11 +1,6 @@
 package it.pagopa.posgw.common.domain.v1.sessions
 
-import it.pagopa.posgw.common.documents.v1.sessions.events.DeptPositionCreatedEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.ErrorEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.ExpiredEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.SessionEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.SessionInitializedEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.TransactionActivatedEvent
+import it.pagopa.posgw.common.documents.v1.sessions.events.*
 import it.pagopa.posgw.common.domain.v1.CorrelationId
 import it.pagopa.posgw.common.domain.v1.SessionId
 import it.pagopa.posgw.common.domain.v1.sessions.pojos.BaseSessionInitialized
@@ -16,7 +11,7 @@ import it.pagopa.posgw.common.domain.v1.sessions.pojos.BaseSessionInitialized
  * **Created from:** [EmptySession] via [SessionInitializedEvent].
  *
  * **Transitions:**
- * - [DebtPositionCreated] via [DeptPositionCreatedEvent]
+ * - [DebtPositionCreated] via [DebtPositionCreatedEvent]
  * - [TransactionActivated] via [TransactionActivatedEvent]
  * - [Error] via [ErrorEvent]
  * - [Expired] via [ExpiredEvent]
@@ -39,7 +34,7 @@ class Initialized(session: EmptySession, event: SessionInitializedEvent) :
 
     override fun applyEvent(event: SessionEvent<*>): Session =
         when (event) {
-            is DeptPositionCreatedEvent -> DebtPositionCreated(this, event)
+            is DebtPositionCreatedEvent -> DebtPositionCreated(this, event)
             is TransactionActivatedEvent -> TransactionActivated(this, event)
             is ErrorEvent -> Error(this, event)
             is ExpiredEvent -> Expired(this, event)

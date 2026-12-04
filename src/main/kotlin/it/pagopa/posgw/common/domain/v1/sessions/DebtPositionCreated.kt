@@ -1,10 +1,6 @@
 package it.pagopa.posgw.common.domain.v1.sessions
 
-import it.pagopa.posgw.common.documents.v1.sessions.events.DeptPositionCreatedEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.ErrorEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.ExpiredEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.SessionEvent
-import it.pagopa.posgw.common.documents.v1.sessions.events.TransactionActivatedEvent
+import it.pagopa.posgw.common.documents.v1.sessions.events.*
 import it.pagopa.posgw.common.domain.v1.sessions.pojos.BaseSessionInitialized
 import it.pagopa.posgw.common.domain.v1.sessions.pojos.BaseSessionWithDebtPos
 
@@ -13,7 +9,7 @@ import it.pagopa.posgw.common.domain.v1.sessions.pojos.BaseSessionWithDebtPos
  *
  * Its debt-position data is retained when the session advances to transaction activation.
  *
- * **Created from:** [Initialized] via [DeptPositionCreatedEvent].
+ * **Created from:** [Initialized] via [DebtPositionCreatedEvent].
  *
  * **Transitions:**
  * - [TransactionActivated] via [TransactionActivatedEvent]
@@ -23,7 +19,7 @@ import it.pagopa.posgw.common.domain.v1.sessions.pojos.BaseSessionWithDebtPos
  * @param session initialized state from which the debt position was created
  * @param event debt-position-created event
  */
-class DebtPositionCreated(session: BaseSessionInitialized, event: DeptPositionCreatedEvent) :
+class DebtPositionCreated(session: BaseSessionInitialized, event: DebtPositionCreatedEvent) :
     Session,
     BaseSessionWithDebtPos(
         sessionInitialized = session, updatedAt = event.timestamp, debtPositionData = event.data) {
