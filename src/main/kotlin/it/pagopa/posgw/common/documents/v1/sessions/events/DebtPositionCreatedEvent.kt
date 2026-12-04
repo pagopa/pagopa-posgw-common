@@ -2,7 +2,7 @@ package it.pagopa.posgw.common.documents.v1.sessions.events
 
 import it.pagopa.posgw.common.documents.v1.sessions.data.DebtPositionCreatedData
 import java.time.Instant
-import java.util.UUID
+import java.util.*
 import org.springframework.data.mongodb.core.mapping.Document
 
 /**
@@ -14,7 +14,7 @@ import org.springframework.data.mongodb.core.mapping.Document
  * @param timestamp time the event occurred, set to now for new events
  */
 @Document(collection = "eventstore")
-class DeptPositionCreatedEvent(
+class DebtPositionCreatedEvent(
     sessionId: UUID,
     data: DebtPositionCreatedData,
     id: String = UUID.randomUUID().toString(),
