@@ -15,7 +15,7 @@ plugins {
 
 group = "it.pagopa"
 
-version = "1.3.0"
+version = "1.3.2"
 
 val mockitoKotlinVersion = "6.0.0"
 val okhttpVersion = "5.5.1"
@@ -70,8 +70,8 @@ sourceSets {
 dependencies {
   implementation("io.micrometer:context-propagation:${MICROMETER_CONTEXT_PROPAGATION_VERSION}")
   implementation("org.springframework.boot:spring-boot-starter")
-  implementation("org.springframework.boot:spring-boot-starter-data-mongodb-reactive")
-  implementation("org.springframework.boot:spring-boot-starter-data-redis")
+  implementation("org.springframework.data:spring-data-mongodb")
+  implementation("org.springframework.data:spring-data-redis")
   implementation("org.springframework.boot:spring-boot-starter-webclient")
   implementation("org.jetbrains.kotlin:kotlin-reflect")
   implementation("io.projectreactor:reactor-core")
