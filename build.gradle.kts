@@ -13,7 +13,7 @@ plugins {
 
 group = "it.pagopa"
 
-version = "1.3.0"
+version = "1.3.1"
 
 val mockitoKotlinVersion = "6.0.0"
 val MICROMETER_CONTEXT_PROPAGATION_VERSION = "1.2.1"
