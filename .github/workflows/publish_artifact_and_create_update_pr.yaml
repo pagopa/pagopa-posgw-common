@@ -23,6 +23,7 @@ jobs:
         repo:
           - pagopa-posgw-transactions-handler
           - pagopa-posgw-debtposition-handler
+          - pagopa-posgw-ci-service
 
     name: Create PR on ${{ matrix.repo }}
     runs-on: ubuntu-latest
