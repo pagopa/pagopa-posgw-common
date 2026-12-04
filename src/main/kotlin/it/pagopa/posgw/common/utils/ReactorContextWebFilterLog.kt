@@ -3,6 +3,7 @@ package it.pagopa.posgw.common.utils
 import io.micrometer.context.ContextRegistry
 import it.pagopa.posgw.common.utils.LogTracingUtils.Companion.AttributeKeys
 import jakarta.annotation.PostConstruct
+import java.util.UUID
 import org.slf4j.MDC
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
@@ -64,8 +65,10 @@ class ReactorContextWebFilterLog {
     }
 
     /**
-     * Writes EVENT_ACTION ("<HTTP method> <path>") into the Reactor context of every request. An
-     * application can replace it by defining its own bean named `reactorContextWebFilter`.
+     * Writes EVENT_ACTION ("<HTTP method> <path>") and, when the `x-correlation-id` header is a
+     * valid UUID, CORRELATION_ID into the Reactor context of every request, so that logs written
+     * anywhere in the request (exception handlers included) carry them. An application can replace
+     * it by defining its own bean named `reactorContextWebFilter`.
      */
     @Bean
     @ConditionalOnMissingBean(name = ["reactorContextWebFilter"])
@@ -74,9 +77,22 @@ class ReactorContextWebFilterLog {
             val method = exchange.request.method
             val path = exchange.request.path
 
-            val mdcContext = Context.of(AttributeKeys.EVENT_ACTION.key, "$method $path")
+            val eventActionContext = Context.of(AttributeKeys.EVENT_ACTION.key, "$method $path")
+            val mdcContext =
+                correlationId(exchange.request.headers.getFirst(CORRELATION_ID_HEADER))?.let {
+                    eventActionContext.put(AttributeKeys.CORRELATION_ID.key, it)
+                } ?: eventActionContext
 
             chain.filter(exchange).contextWrite(mdcContext)
         }
+    }
+
+    // Invalid values are rejected with 400 by the APIs (format: uuid): keep them out of the logs
+    private fun correlationId(header: String?): String? = header?.let {
+        runCatching { UUID.fromString(it).toString() }.getOrNull()
+    }
+
+    companion object {
+        const val CORRELATION_ID_HEADER = "x-correlation-id"
     }
 }
