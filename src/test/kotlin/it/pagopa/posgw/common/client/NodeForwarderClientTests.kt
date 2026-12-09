@@ -1,7 +1,7 @@
 package it.pagopa.posgw.common.client
 
-import it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.api.ProxyApi
 import it.pagopa.posgw.common.exceptions.NodeForwarderClientException
+import it.pagopa.posgw.commons.generated.nodeforwarder.v1.api.ProxyApi
 import java.net.URI
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer

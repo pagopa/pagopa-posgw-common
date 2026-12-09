@@ -2,8 +2,8 @@ package it.pagopa.posgw.common.client
 
 import io.netty.channel.ChannelOption
 import io.netty.handler.timeout.ReadTimeoutHandler
-import it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.api.ProxyApi
 import it.pagopa.posgw.common.exceptions.NodeForwarderClientException
+import it.pagopa.posgw.commons.generated.nodeforwarder.v1.api.ProxyApi
 import java.net.URI
 import java.util.concurrent.TimeUnit
 import org.springframework.http.client.reactive.ReactorClientHttpConnector
