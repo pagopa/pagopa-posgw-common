@@ -116,9 +116,9 @@ tasks.register<GenerateTask>("Node-Forwarder-api") {
     "https://raw.githubusercontent.com/pagopa/pagopa-infra/refs/tags/v1.919.2/src/domains/shared-app/api/node_forwarder_api/v1/_openapi.json.tpl"
   )
   outputDir.set(layout.buildDirectory.get().dir("generated").asFile.toString())
-  packageName.set("it.pagopa.ecommerce.commons.generated.nodeforwarder.v1")
-  apiPackage.set("it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.api")
-  modelPackage.set("it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.dto")
+  packageName.set("it.pagopa.posgw.commons.generated.nodeforwarder.v1")
+  apiPackage.set("it.pagopa.posgw.commons.generated.nodeforwarder.v1.api")
+  modelPackage.set("it.pagopa.posgw.commons.generated.nodeforwarder.v1.dto")
   generateApiDocumentation.set(false)
   generateApiTests.set(false)
   generateModelTests.set(false)
