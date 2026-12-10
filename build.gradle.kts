@@ -15,7 +15,7 @@ plugins {
 
 group = "it.pagopa"
 
-version = "1.4.0"
+version = "1.5.0"
 
 val mockitoKotlinVersion = "6.0.0"
 val okhttpVersion = "5.5.1"
